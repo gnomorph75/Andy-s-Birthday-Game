@@ -1,0 +1,189 @@
+index.html
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy birthday, Andres</title>
+<meta name="claude:search" content="A birthday website game for Andres with a terminal intro, pixel art, a fighting game, a tornado and a message. Gray, Matrix-like look.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#000}
+body{margin:0;background:#000;color:#cfcfcf;font:16px/1.7 "IBM Plex Mono",monospace}
+main{max-width:520px;margin:auto;padding:28px 18px 64px}
+h1{font-size:1.4rem;color:#fff;font-weight:600}
+button,a.btn{display:inline-block;font:inherit;background:#000;color:#fff;border:2px solid #999;padding:10px 16px;margin:6px 6px 0 0;cursor:pointer;text-decoration:none}
+button:hover,button:focus-visible,a.btn:hover{background:#ddd;color:#000}
+canvas{width:100%;image-rendering:pixelated;border:2px solid #666;box-sizing:border-box;touch-action:manipulation}
+.hp{height:10px;border:1px solid #999;margin-bottom:8px}.hp i{display:block;height:100%;background:#ccc}
+pre{font:inherit;white-space:pre-wrap}
+</style></head><body><main id="m"></main>
+<script>
+// Edit your words here
+const MSG="I hope you loved the game. I made it just for you. I love you so much. I hope this year brings you so many laughs and that you’re filled with so much love and success. You’re the best. And don’t forget, chat is watching and they say happy birthday.";
+const CATS="Vengy and Stewie say happy birthday too. They love you.";
+const ID="fDNK7D6YMBQ", SONG="https://youtu.be/"+ID;
+// The player only works when the page is hosted outside the Claude app
+const EMBED=location.protocol.startsWith("http")&&!/claude/.test(location.hostname);
+
+const m=document.getElementById("m");
+let timer, x;
+function slide(html){clearInterval(timer);m.innerHTML=html;scrollTo(0,0);const c=m.querySelector("canvas");if(c){x=c.getContext("2d");x.imageSmoothingEnabled=false}}
+function btn(label,fn){const b=document.createElement("button");b.textContent=label;b.onclick=fn;m.append(b);return b}
+const box=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
+
+function art(rows,pal,a,b,s,w=s){rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(pal[ch])box(pal[ch],a+i*w,b+j*s,w,s)}))}
+const ANDY=['...k..kk.k....', '..kkkkkkkkk.k.', '.kkkkkkkkkkkk.', 'kkkkkkkkkkkkk.', 'kkkkkkkkkkkkkk', 'kkksskksskkskk', 'kksssssssssskk', '.kswesssswesk.', '.kseesssseesk.', '..ssssssssss..', '..ssssmmssss..', '....ssssss....', '...cccccccc...', '..cccccccccc..', '..sccccccccs..', '....pppppp....', '....pp..pp....', '...kkk..kkk...'];
+const G=['....kkkkkk....', '..kkkkkkkkkk..', '.kkkkkkkkkkkk.', 'kkkkkkkkkkkkkk', 'kkkkkkkkkkkkkk', 'kkkkkkkkkkkkkk', 'kksssssssssskk', 'kkswessssweskk', 'kkseesssseeskk', 'kksbssssssbskk', 'kkksssmmssskkk', 'kkk.ssssss.kkk', 'kk.cccccccc.kk', '..cccccccccc..', '..sccccccccs..', '....pppppp....', '....ss..ss....', '...kkk..kkk...'];
+const skin={k:"#1c141c",s:"#f1cdb0",e:"#3a2418",w:"#fff",b:"#f09a9a",m:"#b96a62",p:"#26262e"};
+const andy=(a,b,s)=>art(ANDY,{...skin,c:"#0b0b0b"},a,b,s), gee=(a,b,s)=>art(G,{...skin,c:"#b9a0e8"},a,b,s);
+
+function balloon(a,b,c){art([".###.","#o###","#####","#####",".###.","..#..","..|..","...|."],{"#":c,o:"#fff","|":"#888"},a,b,4)}
+function cake(a,b){art(["..f...f...f..","..|...|...|..",".ooooooooooo.",".o#o#o#o#o#o.",".###########.","ooooooooooooo","#############"],{f:"#fff","|":"#aaa",o:"#ddd","#":"#777"},a,b,6)}
+function party(){balloon(10,20,"#999");balloon(40,50,"#666");balloon(270,15,"#bbb");balloon(295,60,"#777")}
+
+// Original 8-bit loop, generated in the browser. It stops on the last slide for your song.
+let ac, step=0, quiet=false, off=false;
+const NOTES=[220,0,330,262,0,392,330,0,196,0,294,247,0,370,294,0];
+function tune(){
+  if(ac){ac.resume();return}
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  ac=new AC();
+  setInterval(()=>{
+    const f=NOTES[step++%NOTES.length];if(!f||quiet||off)return;
+    const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;
+    o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.001,n);g.gain.linearRampToValueAtTime(.02,n+.04);g.gain.exponentialRampToValueAtTime(.001,n+.4);
+    o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.4);
+  },210);
+}
+// Sound effect: slide from pitch a to pitch b
+function sfx(a,b,d=.12,type="square",wait=0){
+  tune();if(!ac||off)return;
+  const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+wait;
+  o.type="sine";o.frequency.setValueAtTime(a,n);o.frequency.exponentialRampToValueAtTime(b,n+d);
+  g.gain.setValueAtTime(.001,n);g.gain.linearRampToValueAtTime(d<.04?.012:.035,n+.01);g.gain.exponentialRampToValueAtTime(.001,n+d);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d);
+}
+const win=()=>[523,659,784,1047].forEach((f,i)=>sfx(f,f,.15,"square",i*.11));
+addEventListener("click",e=>{if(e.target.closest("button,a"))sfx(520,420,.045)},true);
+addEventListener("pointerup",tune);addEventListener("keydown",tune);addEventListener("click",tune);
+const mb=document.createElement("button");mb.textContent="Music off";
+mb.style.cssText="position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));font-size:12px;padding:4px 10px";
+mb.onclick=()=>{off=!off;mb.textContent=off?"Music on":"Music off"};document.body.append(mb);
+function boot(){
+  quiet=false;
+  slide("<pre id=t></pre>");
+  const text="> initializing birthday protocol...\n> loading Andres...\n> Naruto fan detected. believe it.\n> spider senses: tingling\n> is chat feeling chatty today?\n> chat: yes\n> access granted.\n";
+  let i=0, t=m.firstChild;
+  timer=setInterval(()=>{t.textContent=text.slice(0,++i)+"█";if(i%3==0)sfx(600+Math.random()*120,520,.035);if(i>=text.length){clearInterval(timer);btn("Press any key",hello);onkeydown=()=>{onkeydown=null;hello()}}},35);
+}
+function hello(){
+  onkeydown=null;
+  slide("<h1>Happy birthday, Andres</h1><canvas width=320 height=150></canvas><p>Today you get a whole game. Chat says you’re ready.</p>");
+  party();cake(121,90);btn("Next",pops);
+}
+function pops(){
+  slide("<h1>Warm up, gamer</h1><p id=s></p><canvas width=320 height=260></canvas>");
+  let n=0,bx,by;
+  const move=()=>{bx=20+Math.random()*260;by=20+Math.random()*200;box("#111",0,0,320,260);balloon(bx,by,"#aaa")};
+  const say=()=>document.getElementById("s").textContent="Pop 10 balloons: "+n+"/10";
+  say();move();timer=setInterval(move,1400);
+  m.querySelector("canvas").onpointerdown=e=>{
+    const r=e.target.getBoundingClientRect(),px=(e.clientX-r.left)*320/r.width,py=(e.clientY-r.top)*260/r.height;
+    if(n<10&&Math.abs(px-bx-10)<22&&Math.abs(py-by-12)<26){n++;sfx(900,120,.09);say();move();if(n==10){win();clearInterval(timer);m.querySelector("p").textContent="You’re pretty quick for a guy.";btn("Next",()=>quiz(0))}}
+  };
+}
+const Q=[["Hey chat, is chat feeling chatty today?",["Chat is very chatty","No"],0],["Which one would you chase?",["A tornado","Your responsibilities"],0],["Who is pretty smart for a guy?",["Some random guy","Andres"],1]];
+function quiz(i){
+  slide("<h1>Chat has questions</h1><p id=s></p>");
+  const s=document.getElementById("s"),[q,a,right]=Q[i];s.textContent=q;
+  a.forEach((o,k)=>btn(o,()=>{if(k!=right){sfx(180,90,.25,"sawtooth");s.textContent="Chat disagrees. "+q;return}sfx(660,990);i<2?quiz(i+1):choose()}));
+}
+function choose(){
+  slide("<h1>Choose your main</h1><p>Chat is watching.</p><canvas width=320 height=150></canvas><p>Andy. Unlocked for the birthday boy only.</p>");
+  box("#555",0,0,320,150);andy(111,12,7);btn("Lock in Andy",fight);
+}
+function fight(){
+  slide("<h1>Andy vs Gee</h1>Andy<div class=hp><i id=a></i></div>Gee<div class=hp><i id=g></i></div><canvas width=320 height=150></canvas><p id=s>Round 1. Fight!</p>");
+  let a=100,g=100,turn=0;
+  const draw=(da,dg)=>{box("#555",0,0,320,150);box("#333",0,125,320,25);andy(40+da,35,5);gee(210+dg,35,5);document.getElementById("a").style.width=a+"%";document.getElementById("g").style.width=g+"%"};
+  draw(0,0);
+  const lines=["Chat is watching.","Gee puts up a light shield!","Chat: ANDY ANDY ANDY"];
+  const hit=(dmg,name)=>{
+    if(!g)return;
+    g=Math.max(0,g-dmg-Math.floor(Math.random()*5));a=Math.max(12,a-9);
+    sfx(320,60,.18,"sawtooth");draw(120,0);setTimeout(()=>{if(g&&x)draw(0,0)},250);
+    document.getElementById("s").textContent=name+"! "+lines[turn++%3];
+    if(!g){win();draw(120,40);document.getElementById("s").textContent="Victory royale, Andy wins. Gee: “Damn, you’re pretty strong for a guy ;)”";m.querySelectorAll("button").forEach(b=>b.remove());btn("Wait, what’s that wind?",chase)}
+  };
+  btn("Quick jab",()=>hit(8,"Quick jab"));btn("Rope swing kick",()=>hit(12,"Rope swing kick"));
+  btn("Ultimate",()=>g<=35?hit(100,"Birthday ultimate"):document.getElementById("s").textContent="Ultimate still charging. Keep fighting.");
+}
+function twister(cx,t){for(let j=0;j<13;j++){const w=130-j*9;box(j%2?"#999":"#bbb",cx-w/2+Math.sin(t/4+j)*8,10+j*10,w,8)}}
+function chase(){
+  slide("<h1>Storm chaser</h1><p id=s>Tap the tornado 6 times to track it.</p><canvas width=320 height=160></canvas>");
+  let n=0,cx=160,t=0;
+  timer=setInterval(()=>{t++;cx=160+Math.sin(t/14)*(60+n*8);box("#333",0,0,320,160);twister(cx,t)},60);
+  m.querySelector("canvas").onpointerdown=e=>{
+    const r=e.target.getBoundingClientRect();
+    if(n<6&&Math.abs((e.clientX-r.left)*320/r.width-cx)<55){document.getElementById("s").textContent="Tracked "+ ++n+"/6";sfx(400+n*100,800+n*100);if(n==6)btn("Get closer",run)}
+  };
+}
+function run(){
+  slide("<h1>Hold on to me</h1><canvas width=320 height=160></canvas><p id=s>Gee grabs Andy’s hand.</p>");
+  let t=0;
+  timer=setInterval(()=>{
+    t++;if(t==40)sfx(100,900,2.5,"sawtooth");box("#333",0,0,320,160);box("#222",0,140,320,20);twister(240,t);
+    const q=Math.min(1,Math.max(0,(t-40)/100));
+    if(q<1){
+      const k=q<.4?4:q<.65?3:q<.85?2:1;
+      const cx=70+170*q+Math.sin(q*18)*20*q, cy=104-60*Math.sin(q*Math.PI*.7)+Math.sin(t/5)*3;
+      const ax=Math.round(cx-13.5*k), y=Math.round(cy-9*k);
+      andy(ax,y,k);gee(ax+13*k,y,k);box("#f1cdb0",ax+11*k,y+14*k,5*k,k);
+    }
+    if(t==160){clearInterval(timer);document.getElementById("s").textContent="And they were gone.";btn("Next",gone)}
+  },50);
+}
+function gone(){
+  slide("<h1>Where did they go?</h1>");btn("Next",kitchen);
+}
+function kitchen(){
+  slide("<h1>Meanwhile, in a kitchen</h1><canvas width=320 height=170></canvas><p id=s></p>");
+  const s=document.getElementById("s"),c=m.querySelector("canvas");
+  let bites=0,ready=false,eating=false;
+  const draw=()=>{
+    box("#444",0,0,320,170);box("#666",20,14,70,44);box("#222",25,19,60,34);
+    andy(8,44,4);gee(256,44,4);box("#aaa",0,112,320,10);box("#777",30,122,10,48);box("#777",280,122,10,48);
+    const w=70-bites*14;
+    if(w>0){const x0=eating?125:75;box("#999",x0,82,w,30);box("#eee",x0,82,w,6);box("#eee",x0,95,w,4);art([".#.","###",".#."],{"#":"#555"},x0+w/2-6,70,4)}
+    if(!eating){box("#ddd",180,82,70,30);box("#555",180,82,70,7);box("#555",180,97,70,7)}
+    x.fillStyle="#fff";x.font="12px monospace";if(!eating){x.fillText("carrot",88,135);x.fillText("tiramisu",188,135)}
+  };
+  const eat=()=>{
+    if(!ready||eating)return;eating=true;m.querySelectorAll("button").forEach(b=>b.remove());s.textContent="Sharing is caring.";draw();
+    timer=setInterval(()=>{bites++;sfx(200,70,.1,"sawtooth");sfx(150,60,.1,"square",.12);draw();if(bites==5){clearInterval(timer);s.textContent="All gone. They ate it together.";btn("Next",meow)}},600);
+  };
+  const talk=["Andy: Carrot cake.","Gee: Tiramisu.","Andy: Carrot cake!","Gee: TIRAMISU!","Gee: Fine, baby, let’s share the carrot cake."];
+  let i=0;draw();s.textContent=talk[0];
+  timer=setInterval(()=>{s.textContent=talk[++i];if(i==4){clearInterval(timer);ready=true;btn("Click the carrot cake",eat)}},2800);
+  c.onpointerdown=e=>{const q=c.getBoundingClientRect(),px=(e.clientX-q.left)*320/q.width;if(px>65&&px<155)eat()};
+}
+function meow(){
+  slide("<h1>Meow...</h1><canvas width=320 height=110></canvas><p id=s>Andy and Gee: Did you hear that?</p>");
+  box("#333",0,0,320,110);andy(90,20,4);gee(170,20,4);
+  btn("Let’s check it out",cats);sfx(500,900,.2,"triangle");sfx(900,420,.45,"triangle",.2);
+}
+function cats(){
+  slide("<h1>Two more messages</h1><canvas width=320 height=110></canvas><p></p>");
+  const cat=["#.....#.....","##...##....#","#######....#","#o###o#...#.",".#####....#.",".#########..",".########...",".##....##..."];
+  art(cat,{"#":"#999",o:"#fff"},60,30,7);art(cat,{"#":"#666",o:"#fff"},180,30,7);
+  m.querySelector("p").textContent=CATS;btn("Next",end);
+}
+function end(){
+  quiet=true;
+  slide("<canvas width=320 height=150></canvas><p id=s></p>");
+  party();cake(121,90);
+  if(EMBED)m.insertAdjacentHTML("beforeend",'<iframe title="Our song" width="100%" height="200" style="border:0" allow="autoplay; encrypted-media" src="https://www.youtube.com/embed/'+ID+'?autoplay=1&playsinline=1"></iframe>');
+  const s=document.getElementById("s");let i=0;
+  timer=setInterval(()=>{s.textContent=MSG.slice(0,++i);if(i%3==0)sfx(600+Math.random()*120,520,.035);if(i>=MSG.length){clearInterval(timer);m.insertAdjacentHTML("beforeend",'<a class=btn target=_blank rel=noopener href="'+SONG+'">Play our song: Me and Your Mama</a>');btn("Play again",boot)}},40);
+}
+slide("<pre>> a transmission for Andres_</pre>");btn("Start",boot);
+</script></body></html>
